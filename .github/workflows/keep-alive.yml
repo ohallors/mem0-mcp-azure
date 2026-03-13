@@ -1,0 +1,29 @@
+name: Keep Alive
+
+on:
+  schedule:
+    # Every 4 minutes, 7am-11pm Dublin time (UTC+0 in winter, UTC+1 in summer)
+    # Using UTC: 7am-11pm IST ≈ 6am-10pm UTC (conservative to cover both)
+    - cron: '*/4 6-22 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    name: Ping MCP Server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake container
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"keepalive","version":"0.1"}}}' \
+            --max-time 30 \
+            https://mem0-mcp.delightfulcoast-8b1b9e0c.northeurope.azurecontainerapps.io/mcp)
+          echo "Response: $STATUS"
+          if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
+            echo "Server is healthy"
+          else
+            echo "Server returned $STATUS"
+            exit 1
+          fi
