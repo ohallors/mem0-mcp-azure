@@ -1,0 +1,6 @@
+.github/
+infra/
+.claude/
+.git/
+.env
+*.md
