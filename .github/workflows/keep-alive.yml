@@ -15,15 +15,13 @@ jobs:
       - name: Wake container
         run: |
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -X POST \
-            -H "Content-Type: application/json" \
-            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"keepalive","version":"0.1"}}}' \
             --max-time 30 \
             https://mem0-mcp.delightfulcoast-8b1b9e0c.northeurope.azurecontainerapps.io/mcp)
           echo "Response: $STATUS"
-          if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
-            echo "Server is healthy"
+          # Any response means the container is awake - even 404/405 is fine
+          if [ "$STATUS" -ne 000 ]; then
+            echo "Server is awake (HTTP $STATUS)"
           else
-            echo "Server returned $STATUS"
+            echo "Server unreachable (timeout or connection error)"
             exit 1
           fi
